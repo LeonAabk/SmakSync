@@ -93,28 +93,30 @@
           </span>
           <h1 class="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight" id="lock-restaurant-name">Laster restaurant...</h1>
           <p class="text-xs text-zinc-500 mt-2 leading-relaxed">
-            Dette kontrollpanelet er beskyttet. Skriv inn den 4-sifrede adgangskoden (PIN) oppgitt av din SmakSync-administrator for å få tilgang.
+            Skriv koden du fikk av Aabakstudio. Du blir værende innlogget på denne enheten.
           </p>
         </div>
 
         <form id="restaurant-pin-form" onsubmit="handleRestaurantPinSubmit(event)" class="space-y-4">
           <div class="space-y-1.5 text-left">
             <label for="restaurant-pin-input" class="block text-xs font-semibold text-zinc-700">
-              Adgangskode (PIN)
+              Kode
             </label>
             <input
-              type="password"
-              inputmode="numeric"
+              type="text"
               id="restaurant-pin-input"
-              maxlength="10"
+              maxlength="12"
               required
-              placeholder="••••"
-              class="w-full text-center text-2xl font-mono tracking-[0.4em] font-bold py-3 px-4 rounded-xl bg-zinc-50 border border-zinc-300 text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="XXXX-XXXX"
+              aria-describedby="pin-error-msg"
+              class="w-full text-center text-2xl font-mono tracking-widest uppercase font-bold py-3 px-4 rounded-xl bg-zinc-50 border border-zinc-300 text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all"
             />
           </div>
 
-          <div id="pin-error-msg" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 py-2.5 px-3 rounded-lg text-left">
-            Ugyldig adgangskode. Vennligst sjekk med din administrator.
+          <div id="pin-error-msg" role="alert" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 py-2.5 px-3 rounded-lg text-left">
           </div>
 
           <button
@@ -122,7 +124,7 @@
             id="pin-unlock-btn"
             class="w-full py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs sm:text-sm transition-all shadow-md active:scale-98 flex items-center justify-center gap-2"
           >
-            <span>Lås opp Kontrollpanel</span>
+            <span id="pin-unlock-text">Logg inn</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
@@ -130,7 +132,7 @@
         </form>
 
         <div class="pt-2 border-t border-zinc-100 text-center text-[11px] text-zinc-400">
-          Beskyttet kontrollpanel · Kun for autorisert personell
+          Mistet koden? Skriv til <a href="mailto:aabakstudio@gmail.com" class="underline">aabakstudio@gmail.com</a>, så lager vi en ny.
         </div>
       </div>
     </div>
@@ -220,43 +222,26 @@
             </div>
             <div class="space-y-1 flex-1">
               <div class="flex items-center gap-2">
-                <span class="bg-rose-200 text-rose-900 font-mono text-[10px] font-bold px-2 py-0.5 rounded">KRITISK FOR SYNKRONISERING</span>
+
                 <span class="text-xs font-semibold text-rose-800" id="firestore-error-code">Feil: permission-denied</span>
               </div>
               <h3 class="text-sm font-bold text-rose-950">
-                Firebase Firestore avviser forespørselen – endringer oppdateres IKKE på telefonen din før dette er åpnet!
+                Menyen kan ikke hentes eller lagres akkurat nå
               </h3>
               <p class="text-xs text-rose-800" id="firestore-error-desc">
-                Telefonen din og PC-en din er på to forskjellige enheter, så de må kunne snakke med Firebase i skyen.
+                Last siden på nytt. Hjelper ikke det, skriv til aabakstudio@gmail.com.
               </p>
             </div>
           </div>
 
-          <div class="bg-white/90 rounded-xl p-3.5 border border-rose-200 text-xs text-zinc-800 space-y-2">
-            <p class="font-bold text-rose-950">Slik fikser du dette på 1 minutt i Firebase Console:</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-zinc-700">
-              <li>Gå til Firebase Console: <a href="https://console.firebase.google.com/project/smaksync/firestore" target="_blank" class="text-rose-700 font-bold underline">console.firebase.google.com/project/smaksync/firestore</a></li>
-              <li>Dersom databasen ikke er opprettet ennå: Klikk <strong>«Create database»</strong>.</li>
-              <li>Klikk på fanen <strong>«Rules» (Regler)</strong>, erstatt innholdet med dette og trykk <strong>«Publish»</strong>:</li>
-            </ol>
-            <pre class="bg-zinc-950 text-accent-400 p-3 rounded-lg font-mono text-xs overflow-x-auto select-all">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-          </div>
 
           <div class="flex items-center gap-2 pt-1">
             <button
               onclick="window.location.reload()"
               class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors"
             >
-              🔄 Test tilkobling på nytt
+              Last siden på nytt
             </button>
-            <span class="text-[11px] text-rose-700">Når reglene er publisert, forsvinner denne meldingen automatisk.</span>
           </div>
         </div>
 
@@ -1614,6 +1599,13 @@ service cloud.firestore {
         query, 
         orderBy 
       } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        signOut
+      } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+      import { CODE_LENGTH, credentialsFor, escapeHtml, isAdmin, jsArg, loginError, normalizeCode, saveError } from './src/panel/tilgang.js';
 
       // 1. URL-Routing: Hent '?id=' fra URL-en (standard fallback: restaurant_eik_og_gran)
       const urlParams = new URLSearchParams(window.location.search);
@@ -1653,14 +1645,25 @@ service cloud.firestore {
         console.warn('Kunne ikke lese lagret config', e);
       }
 
+      // db peker på den som er innlogget: Leon (Google) eller eieren (kode).
+      // Eieren har en egen, navngitt app, så koden ikke logger Leon ut av nettbutikken og superadmin.
       let db = null;
+      let adminDb = null;
+      let ownerDb = null;
+      let adminAuth = null;
+      let ownerAuth = null;
       let isRealFirebase = false;
       const isPlaceholder = !activeConfig.apiKey || activeConfig.apiKey === "DIN_API_KEY";
 
       if (!isPlaceholder) {
         try {
-          const app = initializeApp(activeConfig);
-          db = getFirestore(app);
+          const adminApp = initializeApp(activeConfig);
+          const ownerApp = initializeApp(activeConfig, `eier-${restaurantId}`);
+          adminDb = getFirestore(adminApp);
+          ownerDb = getFirestore(ownerApp);
+          adminAuth = getAuth(adminApp);
+          ownerAuth = getAuth(ownerApp);
+          db = ownerDb;
           isRealFirebase = true;
           console.log('✓ Firebase Firestore tilkoblet live i admin for:', restaurantId);
         } catch (err) {
@@ -1789,28 +1792,9 @@ service cloud.firestore {
       const LOCAL_ITEMS_KEY = `smaksync_items_${restaurantId}`;
       const LOCAL_META_KEY = `smaksync_restaurant_meta_${restaurantId}`;
 
-      async function sha256(message) {
-        const msgBuffer = new TextEncoder().encode(message);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      let currentRestaurantPinHash = null;
       let isUnlocked = false;
+      let isAdminSession = false;
       let unsubscribeMenu = null;
-      let metadataLoadingPromise = null;
-      const AUTH_KEY = `smaksync_auth_hash_${restaurantId}`;
-
-      async function setRestaurantPin(rawPinOrHash) {
-        if (!rawPinOrHash) return;
-        const val = String(rawPinOrHash).trim();
-        if (/^[a-f0-9]{64}$/i.test(val)) {
-          currentRestaurantPinHash = val.toLowerCase();
-        } else {
-          currentRestaurantPinHash = await sha256(val);
-        }
-      }
 
       let currentCategories = ['Hovedrett', 'Forrett', 'Desserter', 'Drikke'];
       let currentRestaurantMeta = {
@@ -1820,13 +1804,51 @@ service cloud.firestore {
         categories: ['Hovedrett', 'Forrett', 'Desserter', 'Drikke']
       };
 
-      async function checkSessionAuth() {
-        const savedAuthHash = sessionStorage.getItem(AUTH_KEY);
+      const firstUser = (auth) =>
+        new Promise((resolve) => {
+          const stop = onAuthStateChanged(auth, (user) => { stop(); resolve(user); }, () => resolve(null));
+        });
 
-        if (savedAuthHash && currentRestaurantPinHash && savedAuthHash === currentRestaurantPinHash) {
+      function showLoginError(message) {
+        const err = document.getElementById('pin-error-msg');
+        if (!err) return;
+        err.innerText = message;
+        err.classList.toggle('hidden', !message);
+      }
+
+      /** Reglene lar bare riktig konto lese dette dokumentet, så et svar betyr tilgang. */
+      async function ownerHasAccess(user) {
+        try {
+          const snap = await getDoc(doc(ownerDb, 'restaurant_access', restaurantId));
+          return snap.exists() && snap.data().uid === user.uid;
+        } catch (err) {
+          if (err.code === 'permission-denied') return false;
+          throw err;
+        }
+      }
+
+      async function startSession() {
+        lockDashboard();
+        if (!isRealFirebase) {
+          showLoginError('Fikk ikke kontakt med Firebase. Last siden på nytt.');
+          return;
+        }
+        if (isAdmin(await firstUser(adminAuth))) {
+          isAdminSession = true;
+          db = adminDb;
           unlockDashboard();
-        } else {
-          lockDashboard();
+          return;
+        }
+        const owner = await firstUser(ownerAuth);
+        if (!owner) return;
+        try {
+          if (await ownerHasAccess(owner)) unlockDashboard();
+          else {
+            await signOut(ownerAuth);
+            showLoginError('Koden du brukte sist, gjelder ikke lenger. Skriv den nye.');
+          }
+        } catch {
+          showLoginError('Fikk ikke sjekket innloggingen. Sjekk nettet og last siden på nytt.');
         }
       }
 
@@ -1845,8 +1867,7 @@ service cloud.firestore {
           pinInput.value = '';
           setTimeout(() => pinInput.focus(), 150);
         }
-        const err = document.getElementById('pin-error-msg');
-        if (err) err.classList.add('hidden');
+        showLoginError('');
       }
 
       function unlockDashboard() {
@@ -1859,33 +1880,45 @@ service cloud.firestore {
       window.handleRestaurantPinSubmit = async function(e) {
         e.preventDefault();
         const pinInput = document.getElementById('restaurant-pin-input');
-        const entered = (pinInput ? pinInput.value : '').trim();
-        const err = document.getElementById('pin-error-msg');
+        const btn = document.getElementById('pin-unlock-btn');
+        const btnText = document.getElementById('pin-unlock-text');
+        const code = normalizeCode(pinInput.value);
 
-        if (metadataLoadingPromise) {
-          try { await metadataLoadingPromise; } catch {}
-        } else if (!currentRestaurantPinHash) {
-          await loadRestaurantMetadata();
+        showLoginError('');
+        if (!isRealFirebase) return showLoginError('Fikk ikke kontakt med Firebase. Last siden på nytt.');
+        if (code.length !== CODE_LENGTH) {
+          pinInput.focus();
+          return showLoginError(`Koden har ${CODE_LENGTH} tegn.`);
         }
 
-        const enteredHash = await sha256(entered);
-
-        if (currentRestaurantPinHash && enteredHash === currentRestaurantPinHash) {
-          sessionStorage.setItem(AUTH_KEY, enteredHash);
-          if (err) err.classList.add('hidden');
-          unlockDashboard();
-        } else {
-          if (err) err.classList.remove('hidden');
-          if (pinInput) {
-            pinInput.classList.add('border-rose-500');
-            setTimeout(() => pinInput.classList.remove('border-rose-500'), 1500);
-            pinInput.focus();
+        btn.disabled = true;
+        btnText.innerText = 'Logger inn …';
+        try {
+          const { email, password } = await credentialsFor(restaurantId, code);
+          const { user } = await signInWithEmailAndPassword(ownerAuth, email, password);
+          if (await ownerHasAccess(user)) {
+            db = ownerDb;
+            unlockDashboard();
+          } else {
+            await signOut(ownerAuth);
+            showLoginError('Koden gjelder ikke lenger. Be Aabakstudio om en ny.');
           }
+        } catch (err) {
+          showLoginError(loginError(err));
+          pinInput.focus();
+        } finally {
+          btn.disabled = false;
+          btnText.innerText = 'Logg inn';
         }
       };
 
-      window.handleLogoutRestaurant = function() {
-        sessionStorage.removeItem(AUTH_KEY);
+      window.handleLogoutRestaurant = async function() {
+        if (isAdminSession) {
+          // Leon er innlogget med Google. Den innloggingen styres fra superpanelet.
+          window.location.href = 'superadmin.html';
+          return;
+        }
+        try { await signOut(ownerAuth); } catch (err) { console.warn('Utlogging feilet:', err); }
         lockDashboard();
       };
 
@@ -1945,8 +1978,6 @@ service cloud.firestore {
             if (restSnap.exists()) {
               const data = restSnap.data();
               if (data.name) name = data.name;
-              if (data.pin_hash) await setRestaurantPin(data.pin_hash);
-              else if (data.pin) await setRestaurantPin(data.pin);
               if (data.tagline_above) taglineAbove = data.tagline_above;
               if (data.tagline_below) taglineBelow = data.tagline_below;
               else if (data.description) taglineBelow = data.description;
@@ -1993,8 +2024,6 @@ service cloud.firestore {
             const found = all.find(r => r.id === restaurantId);
             if (found) {
               if (found.name && !name) name = found.name;
-              if (found.pin_hash) await setRestaurantPin(found.pin_hash);
-              else if (found.pin) await setRestaurantPin(found.pin);
             }
           } catch {}
         }
@@ -2019,7 +2048,6 @@ service cloud.firestore {
         currentCategories = categories;
 
         applyMetaToUi();
-        await checkSessionAuth();
       }
 
       function applyMetaToUi() {
@@ -2223,7 +2251,7 @@ service cloud.firestore {
           reloadSimulatorIframe();
         } catch (err) {
           console.error('Feil ved lagring av design:', err);
-          alert('Kunne ikke lagre design: ' + err.message);
+          alert('Kunne ikke lagre design: ' + saveError(err));
         } finally {
           if (btn) btn.disabled = false;
         }
@@ -2281,7 +2309,7 @@ service cloud.firestore {
           reloadSimulatorIframe();
         } catch (err) {
           console.error('Feil ved lagring av drift:', err);
-          alert('Kunne ikke lagre driftsinnstillinger: ' + err.message);
+          alert('Kunne ikke lagre driftsinnstillinger: ' + saveError(err));
         } finally {
           if (btn) btn.disabled = false;
         }
@@ -2421,13 +2449,13 @@ service cloud.firestore {
           reloadSimulatorIframe();
         } catch (err) {
           console.error('Feil ved lagring av menytekster:', err);
-          alert('Kunne ikke lagre menytekster: ' + err.message);
+          alert('Kunne ikke lagre menytekster: ' + saveError(err));
         } finally {
           if (btn) btn.disabled = false;
         }
       };
 
-      metadataLoadingPromise = loadRestaurantMetadata();
+      loadRestaurantMetadata().then(startSession);
 
       // Start sanntidslytting mot Firestore subcollection: restaurants/{restaurantId}/menu_items
       function showFirebaseError(err) {
@@ -2440,7 +2468,7 @@ service cloud.firestore {
 
         if (banner) banner.classList.remove('hidden');
         if (codeElem) codeElem.innerText = `Feil: ${err.code || 'Ukjent feil'}`;
-        if (descElem) descElem.innerText = `Firebase nektet tilgang: ${err.message || 'Kontroller at Firestore Database er opprettet og at Rules tillater tilgang.'}`;
+        if (descElem) descElem.innerText = `${saveError(err)} Last siden på nytt, eller skriv til aabakstudio@gmail.com.`;
         if (syncBadge) {
           syncBadge.className = 'text-rose-700 font-bold';
           syncBadge.innerText = '🔴 Sky blokkert';
@@ -2567,12 +2595,12 @@ service cloud.firestore {
             }, (err) => {
               console.error('onSnapshot feil i menu_items:', err);
               showFirebaseError(err);
-              initFallbackStorage();
+              dishesList = [];
+              renderTable();
             });
           } catch (err) {
             console.warn('Feil ved oppstart av menu_items onSnapshot:', err);
             showFirebaseError(err);
-            initFallbackStorage();
           }
         } else {
           initFallbackStorage();
@@ -2636,7 +2664,7 @@ service cloud.firestore {
           tbody.innerHTML = `
             <tr>
               <td colspan="5" class="py-8 text-center text-xs text-zinc-500">
-                Ingen retter funnet i kategorien "${currentFilter}".
+                Ingen retter funnet i kategorien "${escapeHtml(currentFilter)}".
               </td>
             </tr>
           `;
@@ -2717,7 +2745,7 @@ service cloud.firestore {
               <!-- Status Toggle -->
               <td class="py-3 px-3">
                 <button
-                  onclick="toggleSoldOut('${dish.id}')"
+                  onclick="toggleSoldOut(${jsArg(dish.id)})"
                   title="Klikk for å endre status"
                   class="cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-full border transition-all active:scale-95 inline-flex items-center gap-1.5 ${
                     isSoldOut
@@ -2733,7 +2761,7 @@ service cloud.firestore {
               <!-- Handlinger -->
               <td class="py-3 px-3.5 text-right space-x-1.5">
                 <button
-                  onclick="openEditDishModal('${dish.id}')"
+                  onclick="openEditDishModal(${jsArg(dish.id)})"
                   class="text-xs font-semibold text-zinc-800 hover:text-zinc-950 px-2.5 py-1 rounded border border-zinc-300 hover:bg-zinc-100 transition-colors inline-flex items-center gap-1 shadow-2xs"
                   title="Rediger denne retten"
                 >
@@ -2743,13 +2771,13 @@ service cloud.firestore {
                   <span>Rediger</span>
                 </button>
                 <button
-                  onclick="toggleSoldOut('${dish.id}')"
+                  onclick="toggleSoldOut(${jsArg(dish.id)})"
                   class="text-xs font-medium text-zinc-600 hover:text-zinc-950 px-2 py-1 rounded border border-zinc-200 hover:bg-zinc-100 transition-colors"
                 >
                   ${isSoldOut ? 'Gjør aktiv' : 'Sett utsolgt'}
                 </button>
                 <button
-                  onclick="deleteDish('${dish.id}')"
+                  onclick="deleteDish(${jsArg(dish.id)})"
                   class="text-xs font-medium text-rose-600 hover:text-rose-700 px-2 py-1 rounded border border-rose-200 hover:bg-rose-50 transition-colors"
                   title="Slett denne retten"
                 >
@@ -2777,7 +2805,7 @@ service cloud.firestore {
                   <span class="text-[10px] text-zinc-400 font-mono">(${count})</span>
                   <button
                     type="button"
-                    onclick="editCategoryName('${escapeHtml(cat)}')"
+                    onclick="editCategoryName(${jsArg(cat)})"
                     title="Endre navn på kategorien"
                     class="ml-1 text-zinc-400 hover:text-zinc-900 p-0.5 rounded transition-colors"
                   >
@@ -2787,7 +2815,7 @@ service cloud.firestore {
                   </button>
                   <button
                     type="button"
-                    onclick="deleteCategory('${escapeHtml(cat)}')"
+                    onclick="deleteCategory(${jsArg(cat)})"
                     title="Fjern kategori"
                     class="text-zinc-400 hover:text-rose-600 p-0.5 rounded transition-colors"
                   >
@@ -2820,7 +2848,7 @@ service cloud.firestore {
             const isAct = currentFilter === cat;
             html += `
               <button
-                onclick="setFilter('${escapeHtml(cat)}')"
+                onclick="setFilter(${jsArg(cat)})"
                 id="btn-filter-${escapeHtml(cat)}"
                 class="filter-btn px-2.5 py-1 text-xs font-medium rounded-md ${isAct ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'} transition-all shrink-0"
               >
@@ -2875,6 +2903,8 @@ service cloud.firestore {
           localStorage.setItem(LOCAL_META_KEY, JSON.stringify(currentRestaurantMeta));
         } catch (err) {
           console.error('Feil ved lagring av kategorier:', err);
+          alert('Kunne ikke lagre kategoriene: ' + saveError(err));
+          throw err; // stopper «lagret»-meldingen
         }
 
         renderCategoryControls();
@@ -3188,7 +3218,7 @@ service cloud.firestore {
           reloadSimulatorIframe();
         } catch (err) {
           console.error('Feil ved oppdatering av rett:', err);
-          alert('Kunne ikke lagre endringene: ' + err.message);
+          alert('Kunne ikke lagre endringene: ' + saveError(err));
         } finally {
           if (btn) btn.disabled = false;
         }
@@ -3246,7 +3276,7 @@ service cloud.firestore {
           reloadSimulatorIframe();
         } catch (err) {
           console.error('Feil ved opprettelse av rett:', err);
-          alert('Kunne ikke lagre retten: ' + err.message);
+          alert('Kunne ikke lagre retten: ' + saveError(err));
         } finally {
           btn.disabled = false;
         }
@@ -3275,7 +3305,7 @@ service cloud.firestore {
           showToast(`✓ "${dish.name}" er nå satt til ${statusText}.`);
         } catch (err) {
           console.error('Feil ved oppdatering av status:', err);
-          alert('Kunne ikke oppdatere status: ' + err.message);
+          alert('Kunne ikke oppdatere status: ' + saveError(err));
         }
       };
 
@@ -3299,7 +3329,7 @@ service cloud.firestore {
           showToast(`✓ "${dish.name}" ble slettet.`);
         } catch (err) {
           console.error('Feil ved sletting av rett:', err);
-          alert('Kunne ikke slette rett: ' + err.message);
+          alert('Kunne ikke slette rett: ' + saveError(err));
         }
       };
 
@@ -3365,16 +3395,6 @@ service cloud.firestore {
         window.toastTimer = setTimeout(() => {
           toast.classList.add('hidden');
         }, 3500);
-      }
-
-      function escapeHtml(string) {
-        if (!string) return '';
-        return String(string)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
       }
     </script>
   </body>

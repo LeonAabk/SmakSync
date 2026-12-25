@@ -40,8 +40,9 @@
       };
     </script>
     <style>body{-webkit-font-smoothing:antialiased;font-family:Inter,sans-serif}</style>
-    <script type="module" crossorigin src="./assets/admin-DpOT7js4.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <script type="module" crossorigin src="./assets/admin-CcWYQ2Cq.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="modulepreload" crossorigin href="./assets/tilgang-DrN4XPns.js">
   </head>
   <body class="bg-zinc-100 text-zinc-900 min-h-screen flex flex-col">
 
@@ -90,28 +91,30 @@
           </span>
           <h1 class="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight" id="lock-restaurant-name">Laster restaurant...</h1>
           <p class="text-xs text-zinc-500 mt-2 leading-relaxed">
-            Dette kontrollpanelet er beskyttet. Skriv inn den 4-sifrede adgangskoden (PIN) oppgitt av din SmakSync-administrator for å få tilgang.
+            Skriv koden du fikk av Aabakstudio. Du blir værende innlogget på denne enheten.
           </p>
         </div>
 
         <form id="restaurant-pin-form" onsubmit="handleRestaurantPinSubmit(event)" class="space-y-4">
           <div class="space-y-1.5 text-left">
             <label for="restaurant-pin-input" class="block text-xs font-semibold text-zinc-700">
-              Adgangskode (PIN)
+              Kode
             </label>
             <input
-              type="password"
-              inputmode="numeric"
+              type="text"
               id="restaurant-pin-input"
-              maxlength="10"
+              maxlength="12"
               required
-              placeholder="••••"
-              class="w-full text-center text-2xl font-mono tracking-[0.4em] font-bold py-3 px-4 rounded-xl bg-zinc-50 border border-zinc-300 text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="XXXX-XXXX"
+              aria-describedby="pin-error-msg"
+              class="w-full text-center text-2xl font-mono tracking-widest uppercase font-bold py-3 px-4 rounded-xl bg-zinc-50 border border-zinc-300 text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all"
             />
           </div>
 
-          <div id="pin-error-msg" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 py-2.5 px-3 rounded-lg text-left">
-            Ugyldig adgangskode. Vennligst sjekk med din administrator.
+          <div id="pin-error-msg" role="alert" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 py-2.5 px-3 rounded-lg text-left">
           </div>
 
           <button
@@ -119,7 +122,7 @@
             id="pin-unlock-btn"
             class="w-full py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs sm:text-sm transition-all shadow-md active:scale-98 flex items-center justify-center gap-2"
           >
-            <span>Lås opp Kontrollpanel</span>
+            <span id="pin-unlock-text">Logg inn</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
@@ -127,7 +130,7 @@
         </form>
 
         <div class="pt-2 border-t border-zinc-100 text-center text-[11px] text-zinc-400">
-          Beskyttet kontrollpanel · Kun for autorisert personell
+          Mistet koden? Skriv til <a href="mailto:aabakstudio@gmail.com" class="underline">aabakstudio@gmail.com</a>, så lager vi en ny.
         </div>
       </div>
     </div>
@@ -217,43 +220,26 @@
             </div>
             <div class="space-y-1 flex-1">
               <div class="flex items-center gap-2">
-                <span class="bg-rose-200 text-rose-900 font-mono text-[10px] font-bold px-2 py-0.5 rounded">KRITISK FOR SYNKRONISERING</span>
+
                 <span class="text-xs font-semibold text-rose-800" id="firestore-error-code">Feil: permission-denied</span>
               </div>
               <h3 class="text-sm font-bold text-rose-950">
-                Firebase Firestore avviser forespørselen – endringer oppdateres IKKE på telefonen din før dette er åpnet!
+                Menyen kan ikke hentes eller lagres akkurat nå
               </h3>
               <p class="text-xs text-rose-800" id="firestore-error-desc">
-                Telefonen din og PC-en din er på to forskjellige enheter, så de må kunne snakke med Firebase i skyen.
+                Last siden på nytt. Hjelper ikke det, skriv til aabakstudio@gmail.com.
               </p>
             </div>
           </div>
 
-          <div class="bg-white/90 rounded-xl p-3.5 border border-rose-200 text-xs text-zinc-800 space-y-2">
-            <p class="font-bold text-rose-950">Slik fikser du dette på 1 minutt i Firebase Console:</p>
-            <ol class="list-decimal list-inside space-y-1.5 text-zinc-700">
-              <li>Gå til Firebase Console: <a href="https://console.firebase.google.com/project/smaksync/firestore" target="_blank" class="text-rose-700 font-bold underline">console.firebase.google.com/project/smaksync/firestore</a></li>
-              <li>Dersom databasen ikke er opprettet ennå: Klikk <strong>«Create database»</strong>.</li>
-              <li>Klikk på fanen <strong>«Rules» (Regler)</strong>, erstatt innholdet med dette og trykk <strong>«Publish»</strong>:</li>
-            </ol>
-            <pre class="bg-zinc-950 text-accent-400 p-3 rounded-lg font-mono text-xs overflow-x-auto select-all">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-          </div>
 
           <div class="flex items-center gap-2 pt-1">
             <button
               onclick="window.location.reload()"
               class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors"
             >
-              🔄 Test tilkobling på nytt
+              Last siden på nytt
             </button>
-            <span class="text-[11px] text-rose-700">Når reglene er publisert, forsvinner denne meldingen automatisk.</span>
           </div>
         </div>
 

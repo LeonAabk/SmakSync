@@ -5,7 +5,8 @@ service cloud.firestore {
     // 1. KONTAKTSKJEMA (/inquiries og /contact_requests)
     // Alle kan sende inn. Bare admin-kontoene (Google-innlogging) kan lese, endre og slette.
     match /inquiries/{inquiryId} {
-      allow create: if isShopAdmin() || isValidInquiry();
+      // Dokument-ID-en skal være den Firestore lager selv (20 bokstaver og tall)
+      allow create: if isShopAdmin() || (inquiryId.matches('^[A-Za-z0-9]{20}$') && isValidInquiry());
       allow read, update, delete: if isShopAdmin();
     }
 
@@ -33,38 +34,51 @@ service cloud.firestore {
     }
 
     // 2. RESTAURANTER OG MENYER (/restaurants/{restaurantId})
+    // Gjestene kan lese en meny de har lenken til. Bare admin-kontoene kan se listen over alle.
+    // Admin kan endre alt. Eieren kan bare endre sin egen restaurant.
     match /restaurants/{restaurantId} {
-      // Alle gjester og admin-panelet kan lese restaurantinfo
-      allow read: if true;
+      allow get: if true;
+      allow list, create, delete: if isShopAdmin();
+      allow update: if isShopAdmin() || (isOwner(restaurantId) && isValidOwnerUpdate());
 
-      // Tillat opprettelse og oppdatering fra Admin-panelet (med gyldige felttyper)
-      allow create, update: if (!('name' in request.resource.data) || request.resource.data.name is string)
-                            && (!('categories' in request.resource.data) || request.resource.data.categories is list);
-
-      // Bare admin-kontoene kan slette en hel restaurant.
-      // (Før: alle innloggede. Etter at Google-innlogging ble skrudd på, ville det vært hvem som helst.)
-      allow delete: if isShopAdmin();
-
-      // Undersamling: Menyelementer/retter (/menu_items/{itemId})
       match /menu_items/{itemId} {
         allow read: if true;
-
-        // Krever at en rett alltid har et gyldig navn (streng) og en gyldig pris (tall >= 0)
-        allow create, update: if request.resource.data.name is string
-                              && request.resource.data.name.size() > 0
-                              && request.resource.data.name.size() <= 150
-                              && request.resource.data.price is number
-                              && request.resource.data.price >= 0;
-
-        // Tillat at restauranteier med PIN-kode kan slette retter fra menyen
-        allow delete: if true;
+        allow create, update: if (isShopAdmin() || isOwner(restaurantId)) && isValidDish(itemId);
+        allow delete: if isShopAdmin() || isOwner(restaurantId);
       }
+    }
 
-      // Eventuelle andre undersamlinger (f.eks. bordvarsler / service_bell).
-      // Unntak: NfcReview-ordrene (restaurants/aabakstudio/orders) har egne regler under.
-      match /{sub}/{rest=**} {
-        allow read, write: if !(restaurantId == 'aabakstudio' && sub == 'orders');
-      }
+    // Hvilken konto som hører til hver restaurant. Kontoen lages av superadmin.html sammen med
+    // koden til eieren. En ny kode gir en ny konto, og da mister den gamle tilgangen.
+    match /restaurant_access/{restaurantId} {
+      allow get: if isShopAdmin() || (request.auth != null && resource != null && resource.data.uid == request.auth.uid);
+      allow list, create, update, delete: if isShopAdmin();
+    }
+
+    function isOwner(restaurantId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/restaurant_access/$(restaurantId))
+        && get(/databases/$(database)/documents/restaurant_access/$(restaurantId)).data.uid == request.auth.uid;
+    }
+
+    // Feltene panelet til eieren lagrer
+    function isValidOwnerUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['name', 'tagline_above', 'tagline_below', 'description',
+             'categories', 'accent_color', 'theme_mode', 'font_family', 'logo_url', 'cover_url', 'currency',
+             'opening_hours', 'announcement', 'wifi', 'service_bell', 'google_review', 'created_at', 'updated_at'])
+        && isShortString(d.name, 200) && d.name.size() > 0
+        && d.get('categories', []) is list && d.get('categories', []).size() <= 60;
+    }
+
+    // En rett må ha navn og en gyldig pris
+    function isValidDish(itemId) {
+      let d = request.resource.data;
+      return itemId.matches('^[A-Za-z0-9_-]{1,60}$')
+        && isShortString(d.name, 150) && d.name.size() > 0
+        && d.price is number && d.price >= 0
+        && isShortString(d.get('description', ''), 2000)
+        && isShortString(d.get('allergens', ''), 500);
     }
 
     // 1b. Ordrer fra NfcReview-butikken (aabakstudio.com/NfcReview):
