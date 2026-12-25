@@ -3,7 +3,8 @@
 // Leon logger inn med Google. Eierne logger inn med en kode som Firebase sjekker:
 // koden er passordet til en konto som bare finnes for denne restauranten, og
 // restaurant_access/{id} i Firestore peker på kontoen. Bare den kontoen kan endre menyen.
-// Selve koden lagres aldri. Glemmer eieren den, lager superadmin en ny.
+// Koden ligger også i restaurant_access, så Leon kan finne den igjen i superpanelet.
+// Reglene lar bare Leon og eieren selv lese dokumentet.
 
 /** Samme liste som isShopAdmin() i firestore.rules og ADMIN_UIDS i NfcReview. */
 export const ADMIN_UIDS = ['9t6J2r8E3mhW3SaX5v4hP0PD71C2', 'MW6Ssb83uwPlFfFHHD8Vu1Y6hRe2'];

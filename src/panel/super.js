@@ -20,11 +20,11 @@ for (const key of ['smaksync_firestore_restaurants', 'smaksync_superadmin_master
 
 let stops = [];
 let places = null;
-let access = new Map(); // id → når koden ble laget
+let access = new Map(); // id → { date, code }
 let inquiries = null;
 const counts = new Map();
-const newCodes = new Map(); // bare koder laget nå. De lagres ikke noe sted.
-let openCode = null;
+let openCode = null; // stedet der koden vises
+let makingCode = false;
 let codeError = '';
 
 /* ---------- Innlogging ---------- */
@@ -43,7 +43,6 @@ onAuthStateChanged(auth, (user) => {
   places = null;
   inquiries = null;
   access = new Map();
-  newCodes.clear();
   openCode = null;
   $('steder').replaceChildren();
   $('henvendelser').replaceChildren();
@@ -81,7 +80,10 @@ function listen() {
       places.forEach(countDishes);
     }, failed('steder-status', 'restaurantene')),
     onSnapshot(collection(db, 'restaurant_access'), (snap) => {
-      access = new Map(snap.docs.map((d) => [d.id, d.data({ serverTimestamps: 'estimate' }).created_at?.toDate?.() || null]));
+      access = new Map(snap.docs.map((d) => {
+        const v = d.data({ serverTimestamps: 'estimate' });
+        return [d.id, { date: v.created_at?.toDate?.() || null, code: text(v.code) }];
+      }));
       renderPlaces();
     }, failed('steder-status', 'kodene')),
     onSnapshot(collection(db, 'inquiries'), (snap) => {
@@ -114,7 +116,7 @@ async function removeOldPins(snap) {
 
 function status(place) {
   if (!access.has(place.id)) return el('p', { className: 'mangler' }, 'Eieren mangler kode');
-  const date = access.get(place.id);
+  const { date } = access.get(place.id);
   const dishes = counts.has(place.id) ? `${counts.get(place.id)} ${counts.get(place.id) === 1 ? 'rett' : 'retter'}, ` : '';
   const made = `kode laget ${date ? date.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : 'nå'}`;
   return el('p', { className: 'svak' }, dishes ? dishes + made : made[0].toUpperCase() + made.slice(1));
@@ -131,6 +133,9 @@ function renderPlaces() {
 
 function placeRow(place) {
   const { id, name } = place;
+  // De første kodene ble ikke lagret og kan bare byttes
+  const known = !!access.get(id)?.code;
+  const label = known ? 'Vis kode' : access.has(id) ? 'Ny kode' : 'Lag kode';
   return el(
     'article', { className: 'post' },
     el(
@@ -138,7 +143,7 @@ function placeRow(place) {
       el('div', {}, el('h3', {}, name), status(place)),
       el(
         'div', { className: 'handlinger' },
-        el('button', { type: 'button', className: 'tekstknapp', 'data-kode': id, 'aria-label': `${access.has(id) ? 'Ny kode' : 'Lag kode'} til ${name}`, onclick: () => askForCode(place) }, access.has(id) ? 'Ny kode' : 'Lag kode'),
+        el('button', { type: 'button', className: 'tekstknapp', 'data-kode': id, 'aria-label': `${label} til ${name}`, onclick: () => (known ? showCode(id) : askForCode(place)) }, label),
         el('a', { className: 'tekstknapp', href: pageUrl('admin', id), target: '_blank', rel: 'noopener', 'aria-label': `Panelet til ${name}` }, 'Panelet'),
         el('a', { className: 'tekstknapp', href: pageUrl('meny', id), target: '_blank', rel: 'noopener', 'aria-label': `Menyen til ${name}` }, 'Menyen'),
         el('button', { type: 'button', className: 'tekstknapp fare', 'aria-label': `Slett ${name}`, onclick: () => remove(place) }, 'Slett')
@@ -148,18 +153,21 @@ function placeRow(place) {
   );
 }
 
-function codeBox({ id, name }) {
-  const close = el('button', { type: 'button', className: 'tekstknapp', onclick: () => { openCode = null; newCodes.delete(id); renderPlaces(); } }, 'Lukk');
-  const code = newCodes.get(id);
-  if (!code) {
-    return el('div', { className: 'boks' }, el('p', { role: 'status' }, codeError || 'Lager kode …'), codeError && el('div', { className: 'knapperad' }, close));
-  }
+function codeBox(place) {
+  const { id, name } = place;
+  const close = el('button', { type: 'button', className: 'tekstknapp', onclick: () => { openCode = null; renderPlaces(); } }, 'Lukk');
+  if (codeError) return el('div', { className: 'boks' }, el('p', { role: 'status' }, codeError), el('div', { className: 'knapperad' }, close));
+  const code = access.get(id)?.code;
+  if (makingCode || !code) return el('div', { className: 'boks' }, el('p', { role: 'status' }, 'Lager kode …'));
   return el(
     'div', { className: 'boks' },
     el('p', {}, el('strong', {}, `Koden til ${name}`)),
     el('p', { className: 'eierkode' }, code),
-    el('p', { className: 'svak' }, 'Koden vises bare nå. Send den til eieren før du lukker. Har eieren en kode fra før, virker den ikke lenger.'),
-    el('div', { className: 'knapperad' }, el('button', { type: 'button', className: 'knapp sterk', onclick: () => copy(ownerMessage(id, name, code), 'Meldingen er kopiert') }, 'Kopier melding til eieren'), close)
+    el('p', { className: 'svak' }, 'Bare du kan se koden her. Lag en ny hvis noen som ikke skal ha den, har fått tak i den.'),
+    el('div', { className: 'knapperad' },
+      el('button', { type: 'button', className: 'knapp sterk', onclick: () => copy(ownerMessage(id, name, code), 'Meldingen er kopiert') }, 'Kopier melding til eieren'),
+      el('button', { type: 'button', className: 'tekstknapp', onclick: () => askForCode(place) }, 'Lag ny kode'),
+      close)
   );
 }
 
@@ -176,6 +184,12 @@ ${pageUrl('meny', id)}
 
 Ta vare på koden, og del den bare med dem som skal kunne endre menyen.`;
 
+function showCode(id) {
+  openCode = openCode === id ? null : id;
+  codeError = '';
+  renderPlaces();
+}
+
 function askForCode(place) {
   if (access.has(place.id) && !confirm(`Lage ny kode til ${place.name}? Den gamle slutter å virke med en gang.`)) return;
   return giveNewCode(place.id);
@@ -185,21 +199,21 @@ function askForCode(place) {
 async function giveNewCode(id) {
   openCode = id;
   codeError = '';
-  newCodes.delete(id);
+  makingCode = true;
   renderPlaces();
   try {
     const code = createCode();
     const { email, password } = await credentialsFor(id, code);
     const { user } = await createUserWithEmailAndPassword(codeAuth, email, password);
-    await setDoc(doc(db, 'restaurant_access', id), { uid: user.uid, created_at: serverTimestamp() });
+    await setDoc(doc(db, 'restaurant_access', id), { uid: user.uid, code, created_at: serverTimestamp() });
     await signOut(codeAuth);
-    newCodes.set(id, code);
   } catch (err) {
     console.error('Kunne ikke lage kode:', err);
     codeError = String(err.code).startsWith('auth/')
       ? loginError(err)
       : 'Koden ble ikke lagret. Sjekk at reglene i firestore.rules er publisert i Firebase.';
   }
+  makingCode = false;
   renderPlaces();
 }
 
