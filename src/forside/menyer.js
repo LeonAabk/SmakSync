@@ -19,7 +19,7 @@ export const STEDER = [
     navn: 'Restaurant Eik & Gran',
     om: ['Sesongens råvarer', 'Seasonal ingredients'],
     retter: [
-      { navn: ['Trøffelburger', 'Truffle burger'], om: ['Norsk storfe, trøffelmajones og cheddar', 'Norwegian beef, truffle mayo and cheddar'], allergener: ['gluten, melk, egg', 'gluten, milk, egg'], pris: 225 },
+      { navn: ['Trøffelburger', 'Truffle burger'], om: ['Norsk storfe, trøffelmajones og cheddar', 'Norwegian beef, truffle mayo and cheddar'], allergener: ['gluten, melk, egg', 'gluten, milk, egg'], pris: 220 },
       { navn: ['Pannestekt kveite', 'Pan-fried halibut'], om: ['Purreløk, ramsløkolje og smørsaus', 'Leek, wild garlic oil and butter sauce'], allergener: ['fisk, melk, sulfitt', 'fish, milk, sulphite'], pris: 365 },
       { navn: ['Villtorsk', 'Wild cod'], om: ['Saltbakt sellerirot og sandefjordsmør', 'Salt-baked celeriac and butter sauce'], allergener: ['fisk, melk, selleri', 'fish, milk, celery'], pris: 315, utsolgt: true },
       { navn: ['Multer og is', 'Cloudberries and ice cream'], om: ['Villmulter og karamellisert hvit sjokolade', 'Wild cloudberries and caramelised white chocolate'], allergener: ['melk', 'milk'], pris: 165 }

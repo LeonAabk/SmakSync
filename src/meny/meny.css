@@ -1,0 +1,106 @@
+/* Gjestemenyen. Tema, aksentfarge og skrift velges av restauranten i admin. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; font: 400 1rem/1.55 Inter, system-ui, sans-serif; color: var(--tekst); background: var(--bak); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+button, input, select { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--tekst); outline-offset: 2px; }
+
+/* Mørkt tema: bakgrunnen får et svakt preg av aksentfargen */
+.tema-mork { color-scheme: dark; --tekst: #f3f1ea; --bak: #202326; --svak: #bbbfc3; --strek: #363a3e; --strek-sterk: #5a6066; --aksent: #d3d6d9; }
+.tema-mork.aksent-emerald { --bak: #1d2a24; --svak: #b9c2ba; --strek: #34433b; --strek-sterk: #53645a; --aksent: #8fd6b1; }
+.tema-mork.aksent-gold { --bak: #2a2419; --svak: #c8c0b1; --strek: #423a2b; --strek-sterk: #675c48; --aksent: #f0c46a; }
+.tema-mork.aksent-rose { --bak: #2d1d22; --svak: #cbbcc0; --strek: #463238; --strek-sterk: #6d5159; --aksent: #f2a3b3; }
+.tema-mork.aksent-orange { --bak: #2c2019; --svak: #cabdb4; --strek: #45352b; --strek-sterk: #6c5647; --aksent: #f5ae84; }
+.tema-mork.aksent-blue { --bak: #1a2432; --svak: #b7c0cc; --strek: #303d4e; --strek-sterk: #50617a; --aksent: #9dc1f5; }
+
+/* Lyst tema */
+.tema-lys { color-scheme: light; --tekst: #1f2225; --bak: #fafaf8; --svak: #565c62; --strek: #e4e4df; --strek-sterk: #c4c5bf; --aksent: #4b5158; }
+.tema-lys.aksent-emerald { --aksent: #04684a; }
+.tema-lys.aksent-gold { --aksent: #815300; }
+.tema-lys.aksent-rose { --aksent: #b0173a; }
+.tema-lys.aksent-orange { --aksent: #a83c08; }
+.tema-lys.aksent-blue { --aksent: #1d4fc4; }
+
+.skrift-jakarta { --overskrift: 'Plus Jakarta Sans', system-ui, sans-serif; --vekt: 700; }
+.skrift-playfair { --overskrift: 'Playfair Display', Georgia, serif; --vekt: 600; }
+.skrift-inter { --overskrift: Inter, system-ui, sans-serif; --vekt: 700; }
+
+.svak { color: var(--svak); }
+.aksent { color: var(--aksent); font-weight: 600; }
+.side { max-width: 67.5rem; margin: 0 auto; }
+.toppbilde { display: block; width: 100%; height: 11rem; object-fit: cover; }
+
+.topp { padding: 1.5rem 1.25rem 1.375rem; }
+.verktoy { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; margin-bottom: 1.5rem; font-size: 0.9375rem; }
+.valg { display: flex; gap: 0.5rem; flex: none; }
+.knapp { min-height: 2.75rem; padding: 0.5rem 0.875rem; border: 1px solid var(--strek-sterk); border-radius: 0.5rem; background: transparent; font-size: 1rem; font-weight: 600; }
+.knapp:hover { border-color: var(--tekst); }
+select.knapp { max-width: 9rem; }
+select option { background: var(--bak); color: var(--tekst); }
+
+.logo { display: block; width: 4rem; height: 4rem; margin-bottom: 1rem; border-radius: 0.5rem; object-fit: cover; }
+h1, h2 { font-family: var(--overskrift); font-weight: var(--vekt); overflow-wrap: anywhere; }
+h1 { font-size: 2.375rem; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+#om { margin-top: 0.75rem; max-width: 34em; }
+#apent { margin-top: 0.25rem; }
+.avkryss { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; margin-top: 0.5rem; cursor: pointer; }
+.avkryss input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--aksent); }
+.boks { margin-top: 1.25rem; padding: 0.875rem 1rem; border: 1px solid var(--strek-sterk); border-radius: 0.5rem; max-width: 34em; overflow-wrap: anywhere; }
+#wifi { margin: 0 0 1.5rem; }
+#wifi .knapp { margin-top: 0.75rem; }
+
+.kategorilinje { position: sticky; top: 0; z-index: 2; padding: 0 1.25rem; background: var(--bak); border-bottom: 1px solid var(--strek-sterk); }
+.kategorirad { display: flex; align-items: center; gap: 0.75rem; }
+#kategorier { flex: 1; min-width: 0; display: flex; gap: 1.375rem; overflow-x: auto; scrollbar-width: none; }
+#kategorier::-webkit-scrollbar { display: none; }
+#kategorier a { flex: none; display: inline-flex; align-items: center; min-height: 3.25rem; border-block: 2px solid transparent; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+#kategorier a[aria-current] { border-bottom-color: var(--aksent); }
+#kategorier a:focus-visible { outline-offset: -3px; }
+.ikon { flex: none; display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-right: -0.625rem; padding: 0; border: 0; background: transparent; }
+#sok { display: block; width: 100%; min-height: 2.875rem; margin-bottom: 0.75rem; padding: 0.625rem 0.875rem; border: 1px solid var(--svak); border-radius: 0.5rem; background: transparent; }
+#sok::placeholder { color: var(--svak); opacity: 1; }
+
+main { padding: 0.5rem 1.25rem 2.5rem; }
+main:empty { display: none; }
+.gruppe { padding-top: 1.875rem; scroll-margin-top: 3.5rem; }
+.sokt .gruppe { scroll-margin-top: 7rem; }
+h2 { margin-bottom: 0.25rem; font-size: 1.5625rem; line-height: 1.25; }
+article { padding: 1rem 0; border-bottom: 1px solid var(--strek); break-inside: avoid; }
+.hode { display: flex; justify-content: space-between; align-items: baseline; gap: 1.25rem; }
+h3 { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+h3 .svak { font-weight: 400; }
+.pris { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.utsolgt h3 { text-decoration: line-through; }
+.kropp { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.kropp > div { min-width: 0; }
+.beskrivelse { margin-top: 0.25rem; max-width: 32em; }
+.norsk { font-size: 0.9375rem; }
+.allergener { margin-top: 0.375rem; font-size: 0.9375rem; }
+.merke { margin-top: 0.25rem; font-size: 0.9375rem; }
+.kropp img { flex: none; width: 5.5rem; height: 5.5rem; margin-top: 0.5rem; border-radius: 0.5rem; object-fit: cover; }
+.utsolgt img { opacity: 0.5; }
+
+.melding { padding: 2rem 1.25rem 3rem; }
+.melding .knapp { margin-top: 1rem; }
+.bunn { padding: 1.375rem 1.25rem max(2.25rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--strek-sterk); font-size: 0.875rem; }
+.bunn p { max-width: 34em; }
+.bunn p + p { margin-top: 0.875rem; }
+
+@media (min-width: 900px) {
+  .toppbilde { height: 18rem; }
+  .topp { padding: 3.5rem 3rem 2.5rem; }
+  h1 { font-size: 3.5rem; }
+  .kategorilinje { padding: 0 3rem; }
+  main { padding: 1rem 3rem 4.5rem; columns: 2; column-gap: 5rem; }
+  .gruppe { padding-top: 2rem; }
+  h2 { break-after: avoid; }
+  .melding { padding: 3rem; }
+  .bunn { padding: 1.5rem 3rem 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
