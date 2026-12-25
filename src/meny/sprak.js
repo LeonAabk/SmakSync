@@ -103,7 +103,7 @@ export const ALLERGEN_TERMS = {
     [/\bSoya\b/gi, 'Soy'],
     [/\bSelleri\b/gi, 'Celery'],
     [/\bSennep\b/gi, 'Mustard'],
-    [/\bSesamfrø\b/gi, 'Sesame seeds'],
+    [/\bSesamfrø/gi, 'Sesame seeds'],
     [/\bSulfitt\b/gi, 'Sulphites'],
     [/\bLupin\b/gi, 'Lupin'],
     [/\bIngen kjente allergener\b/gi, 'No known allergens']
@@ -124,7 +124,7 @@ export const ALLERGEN_TERMS = {
     [/\bSoya\b/gi, 'Soja'],
     [/\bSelleri\b/gi, 'Sellerie'],
     [/\bSennep\b/gi, 'Senf'],
-    [/\bSesamfrø\b/gi, 'Sesamsamen'],
+    [/\bSesamfrø/gi, 'Sesamsamen'],
     [/\bSulfitt\b/gi, 'Sulfite'],
     [/\bLupin\b/gi, 'Lupine'],
     [/\bIngen kjente allergener\b/gi, 'Keine bekannten Allergene']
@@ -145,7 +145,7 @@ export const ALLERGEN_TERMS = {
     [/\bSoya\b/gi, 'Soja'],
     [/\bSelleri\b/gi, 'Céleri'],
     [/\bSennep\b/gi, 'Moutarde'],
-    [/\bSesamfrø\b/gi, 'Graines de sésame'],
+    [/\bSesamfrø/gi, 'Graines de sésame'],
     [/\bSulfitt\b/gi, 'Sulfites'],
     [/\bLupin\b/gi, 'Lupin'],
     [/\bIngen kjente allergener\b/gi, 'Aucun allergène connu']
@@ -166,7 +166,7 @@ export const ALLERGEN_TERMS = {
     [/\bSoya\b/gi, 'Soja'],
     [/\bSelleri\b/gi, 'Apio'],
     [/\bSennep\b/gi, 'Mostaza'],
-    [/\bSesamfrø\b/gi, 'Granos de sésamo'],
+    [/\bSesamfrø/gi, 'Granos de sésamo'],
     [/\bSulfitt\b/gi, 'Sulfitos'],
     [/\bLupin\b/gi, 'Altramuz'],
     [/\bIngen kjente allergener\b/gi, 'Sin alérgenos conocidos']
@@ -291,6 +291,25 @@ export const GLOSSARY_EN = [
   [/\bog\b/gi, 'and']
 ];
 
+/** Korn og nøtter. Kommer i parentes, for eksempel «Gluten (hvete, rug)». */
+const KINDS = {
+  hvete: { en: 'wheat', de: 'Weizen', fr: 'blé', es: 'trigo' },
+  rug: { en: 'rye', de: 'Roggen', fr: 'seigle', es: 'centeno' },
+  bygg: { en: 'barley', de: 'Gerste', fr: 'orge', es: 'cebada' },
+  havre: { en: 'oats', de: 'Hafer', fr: 'avoine', es: 'avena' },
+  spelt: { en: 'spelt', de: 'Dinkel', fr: 'épeautre', es: 'espelta' },
+  mandel: { en: 'almond', de: 'Mandel', fr: 'amande', es: 'almendra' },
+  hasselnøtt: { en: 'hazelnut', de: 'Haselnuss', fr: 'noisette', es: 'avellana' },
+  valnøtt: { en: 'walnut', de: 'Walnuss', fr: 'noix', es: 'nuez' },
+  cashewnøtt: { en: 'cashew', de: 'Cashewnuss', fr: 'noix de cajou', es: 'anacardo' },
+  pekannøtt: { en: 'pecan', de: 'Pekannuss', fr: 'noix de pécan', es: 'nuez pecana' },
+  paranøtt: { en: 'Brazil nut', de: 'Paranuss', fr: 'noix du Brésil', es: 'nuez de Brasil' },
+  pistasjnøtt: { en: 'pistachio', de: 'Pistazie', fr: 'pistache', es: 'pistacho' },
+  macadamianøtt: { en: 'macadamia nut', de: 'Macadamianuss', fr: 'noix de macadamia', es: 'nuez de macadamia' }
+};
+const translateKinds = (text, lang) =>
+  text.replace(/\(([^)]*)\)/g, (all, inner) => `(${inner.split(',').map((k) => KINDS[k.trim().toLowerCase()]?.[lang] || k.trim()).join(', ')})`);
+
 const FILLER_NO_ALLERGENS = /^ingen kjente allergener$/i;
 
 export function translateCategory(name, lang) {
@@ -304,7 +323,10 @@ export function allergenText(raw, lang) {
   const value = (raw || '').trim();
   if (!value) return `${ui.noAllergenInfo}.`;
   let out = value;
-  if (lang !== 'no') ALLERGEN_TERMS[lang].forEach(([pattern, replacement]) => { out = out.replace(pattern, replacement); });
+  if (lang !== 'no') {
+    out = translateKinds(out, lang);
+    ALLERGEN_TERMS[lang].forEach(([pattern, replacement]) => { out = out.replace(pattern, replacement); });
+  }
   if (FILLER_NO_ALLERGENS.test(value)) return `${out}.`;
   // Tyske substantiv skal ha stor forbokstav
   return `${ui.allergens}: ${lang === 'de' ? out : out.toLowerCase()}`;

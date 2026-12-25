@@ -1,4 +1,4 @@
-/* Gjestemenyen. Tema, aksentfarge og skrift velges av restauranten i admin. */
+/* Gjestemenyen. Utseendet velges av restauranten i admin.html, se utseende.js. */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; font: 400 1rem/1.55 Inter, system-ui, sans-serif; color: var(--tekst); background: var(--bak); -webkit-font-smoothing: antialiased; }
@@ -9,25 +9,8 @@ button, select { cursor: pointer; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--tekst); outline-offset: 2px; }
 
-/* Mørkt tema: bakgrunnen får et svakt preg av aksentfargen */
-.tema-mork { color-scheme: dark; --tekst: #f3f1ea; --bak: #202326; --svak: #bbbfc3; --strek: #363a3e; --strek-sterk: #5a6066; --aksent: #d3d6d9; }
-.tema-mork.aksent-emerald { --bak: #1d2a24; --svak: #b9c2ba; --strek: #34433b; --strek-sterk: #53645a; --aksent: #8fd6b1; }
-.tema-mork.aksent-gold { --bak: #2a2419; --svak: #c8c0b1; --strek: #423a2b; --strek-sterk: #675c48; --aksent: #f0c46a; }
-.tema-mork.aksent-rose { --bak: #2d1d22; --svak: #cbbcc0; --strek: #463238; --strek-sterk: #6d5159; --aksent: #f2a3b3; }
-.tema-mork.aksent-orange { --bak: #2c2019; --svak: #cabdb4; --strek: #45352b; --strek-sterk: #6c5647; --aksent: #f5ae84; }
-.tema-mork.aksent-blue { --bak: #1a2432; --svak: #b7c0cc; --strek: #303d4e; --strek-sterk: #50617a; --aksent: #9dc1f5; }
-
-/* Lyst tema */
-.tema-lys { color-scheme: light; --tekst: #1f2225; --bak: #fafaf8; --svak: #565c62; --strek: #e4e4df; --strek-sterk: #c4c5bf; --aksent: #4b5158; }
-.tema-lys.aksent-emerald { --aksent: #04684a; }
-.tema-lys.aksent-gold { --aksent: #815300; }
-.tema-lys.aksent-rose { --aksent: #b0173a; }
-.tema-lys.aksent-orange { --aksent: #a83c08; }
-.tema-lys.aksent-blue { --aksent: #1d4fc4; }
-
-.skrift-jakarta { --overskrift: 'Plus Jakarta Sans', system-ui, sans-serif; --vekt: 700; }
-.skrift-playfair { --overskrift: 'Playfair Display', Georgia, serif; --vekt: 600; }
-.skrift-inter { --overskrift: Inter, system-ui, sans-serif; --vekt: 700; }
+/* Fargene og skriften settes av utseende.js. Dette vises mens menyen hentes. */
+body { color-scheme: dark; --tekst: #f3f1ea; --bak: #202326; --svak: #bbbfc3; --strek: #363a3e; --strek-sterk: #5a6066; --kort: #2a2e32; --aksent: #d3d6d9; --overskrift: 'Plus Jakarta Sans', system-ui, sans-serif; --vekt: 700; }
 
 .svak { color: var(--svak); }
 .aksent { color: var(--aksent); font-weight: 600; }
@@ -90,12 +73,41 @@ h3 .svak { font-weight: 400; }
 .bunn p { max-width: 34em; }
 .bunn p + p { margin-top: 0.875rem; }
 
+/* ---------- Valg fra panelet ---------- */
+
+.tekst-stor { font-size: 112.5%; }
+.farget h2 { color: var(--aksent); }
+
+/* Noen skrifter er små eller lave i forhold til størrelsen */
+.skrift-cormorant h1, .skrift-caveat h1 { font-size: 2.875rem; line-height: 1; }
+.skrift-cormorant h2, .skrift-caveat h2 { font-size: 1.875rem; }
+.skrift-dmserif { font-synthesis: none; }
+.skrift-josefin h1, .skrift-josefin h2 { letter-spacing: -0.02em; }
+
+.bilder-ingen .kropp img { display: none; }
+.bilder-store article { display: flex; flex-direction: column; }
+.bilder-store .kropp { display: contents; }
+.bilder-store .kropp img { order: -1; width: 100%; height: auto; aspect-ratio: 16 / 10; margin: 0 0 0.875rem; }
+
+.oppsett-kort article { margin-top: 0.75rem; padding: 1rem; border: 1px solid var(--strek); border-radius: 0.75rem; background: var(--kort); }
+.oppsett-kort.bilder-store .kropp img { width: calc(100% + 2rem); max-width: none; margin: -1rem -1rem 1rem; border-radius: 0.6875rem 0.6875rem 0 0; }
+
+.oppsett-midtstilt :is(#innhold-topp, .gruppe) { text-align: center; }
+.oppsett-midtstilt :is(.logo, #om, .boks, .beskrivelse) { margin-inline: auto; }
+.oppsett-midtstilt .kropp { display: contents; }
+.oppsett-midtstilt .hode { display: contents; }
+.oppsett-midtstilt article { display: flex; flex-direction: column; align-items: center; padding: 1.25rem 0; }
+.oppsett-midtstilt .pris { order: 1; margin-top: 0.375rem; color: var(--aksent); }
+.oppsett-midtstilt.bilder-sma .kropp img { order: -1; margin: 0 0 0.75rem; }
+
 @media (min-width: 900px) {
   .toppbilde { height: 18rem; }
   .topp { padding: 3.5rem 3rem 2.5rem; }
   h1 { font-size: 3.5rem; }
+  .skrift-cormorant h1, .skrift-caveat h1 { font-size: 4.25rem; }
   .kategorilinje { padding: 0 3rem; }
   main { padding: 1rem 3rem 4.5rem; columns: 2; column-gap: 5rem; }
+  .oppsett-midtstilt main { columns: 1; max-width: 44rem; margin: 0 auto; }
   .gruppe { padding-top: 2rem; }
   h2 { break-after: avoid; }
   .melding { padding: 3rem; }

@@ -2,26 +2,9 @@
 // Menyen lytter på Firestore, så endringer fra admin vises med en gang.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import { getFirestore, collection, doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { FIREBASE_CONFIG } from '../firebase.js';
+import { applyLook, readLook } from './utseende.js';
 import { LANGUAGES, UI, allergenText, translateCategory, translateDish } from './sprak.js';
-
-// Offentlig web-konfigurasjon. Tilgangen styres av firestore.rules.
-const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyBqhHxR2alXm667KkJSJ8eiLxzsOLZui9U',
-  authDomain: 'smaksync.firebaseapp.com',
-  projectId: 'smaksync',
-  storageBucket: 'smaksync.firebasestorage.app',
-  messagingSenderId: '247220233955',
-  appId: '1:247220233955:web:4dd3a6269394575f2347d6'
-};
-
-/** Superadmin kan bytte til en egen Firebase-konfigurasjon i sin egen nettleser. */
-function firebaseConfig() {
-  try {
-    return JSON.parse(localStorage.getItem('smaksync_firebase_config')) || FIREBASE_CONFIG;
-  } catch {
-    return FIREBASE_CONFIG;
-  }
-}
 
 const $ = (id) => document.getElementById(id);
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -67,15 +50,24 @@ function setImage(img, url) {
 
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 
-function applyLook() {
-  const r = restaurant || {};
-  const light = r.theme_mode === 'light' || (r.theme_mode === 'auto' && prefersLight.matches);
-  const accent = ['emerald', 'gold', 'rose', 'orange', 'blue', 'slate'].includes(r.accent_color) ? r.accent_color : 'emerald';
-  const fonts = { playfair: 'playfair', serif: 'playfair', inter: 'inter', sans: 'inter' };
-  document.body.className = `tema-${light ? 'lys' : 'mork'} aksent-${accent} skrift-${fonts[r.font_family || r.font_style] || 'jakarta'}`;
+/** Panelet til eieren viser menyen i en ramme og sender valg som ikke er lagret ennå. */
+let draft = null;
+
+function renderLook() {
+  applyLook(draft?.look || readLook(restaurant), prefersLight.matches);
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
 }
-prefersLight.addEventListener('change', () => restaurant && applyLook());
+prefersLight.addEventListener('change', () => restaurant && renderLook());
+
+if (params.has('forhandsvis') && window.parent !== window) {
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== 'smaksync-utseende') return;
+    draft = e.data;
+    renderLook();
+    renderHeader();
+  });
+  window.parent.postMessage({ type: 'smaksync-klar' }, location.origin);
+}
 
 function renderHeader() {
   const ui = UI[lang];
@@ -92,8 +84,8 @@ function renderHeader() {
   $('navn').textContent = name;
   $('om').textContent = text(r.tagline_below) || text(r.description);
   $('apent').textContent = text(r.opening_hours);
-  setImage($('logo'), r.logo_url);
-  setImage($('toppbilde'), r.cover_url || r.cover_image_url);
+  setImage($('logo'), draft ? draft.logo : r.logo_url);
+  setImage($('toppbilde'), draft ? draft.cover : r.cover_url || r.cover_image_url);
 
   $('tospraklig-rad').hidden = lang === 'no';
   $('tospraklig-tekst').textContent = ui.showNorwegian;
@@ -314,13 +306,13 @@ function fail(err) {
 render();
 
 try {
-  const db = getFirestore(initializeApp(firebaseConfig()));
+  const db = getFirestore(initializeApp(FIREBASE_CONFIG));
   onSnapshot(doc(db, 'restaurants', restaurantId), (snap) => {
     // Uten nett svarer Firestore «finnes ikke» fra et tomt mellomlager. Vent da på serveren.
     if (!snap.exists() && snap.metadata.fromCache) return;
     restaurant = snap.exists() ? snap.data() : null;
     failed = false;
-    if (restaurant) applyLook();
+    if (restaurant) renderLook();
     render();
   }, fail);
   onSnapshot(collection(db, 'restaurants', restaurantId, 'menu_items'), (snap) => {

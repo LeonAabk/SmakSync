@@ -1,0 +1,26 @@
+/* Superpanelet (superadmin.html) */
+#superpanel { padding-bottom: 4rem; }
+.del { padding-top: 1.75rem; }
+.del + .del { padding-top: 2.75rem; }
+.del > .mellom { padding-bottom: 1rem; }
+.post { padding: 1rem 0; border-top: 1px solid var(--strek-sterk); }
+.linje { display: flex; flex-direction: column; gap: 0.625rem; }
+.handlinger { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
+.mangler { color: #8a4b00; font-size: 0.9375rem; }
+.boks { margin-top: 0.875rem; padding: 1.25rem; border: 1px solid var(--strek); border-radius: 0.75rem; background: #fff; }
+.boks .svak { max-width: 36em; }
+#ny-boks { margin: 0 0 1.25rem; }
+#ny-boks form { max-width: 30rem; }
+#ny-boks .felt:first-child { margin-top: 0; }
+#ny-id { overflow-wrap: anywhere; }
+.avkryss { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; margin: 0.625rem 0 0.5rem; font-size: 1rem; font-weight: 400; cursor: pointer; }
+.avkryss input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; accent-color: var(--blekk); }
+.eierkode { margin: 0.5rem 0; font: 700 2.125rem/1.2 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: 0.02em; }
+.melding { margin-top: 0.375rem; max-width: 38em; white-space: pre-line; overflow-wrap: anywhere; }
+.besvart h3 { font-weight: 400; }
+
+@media (min-width: 900px) {
+  .linje { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .linje > div:first-child { min-width: 0; }
+  .handlinger { flex: none; gap: 1.625rem; }
+}

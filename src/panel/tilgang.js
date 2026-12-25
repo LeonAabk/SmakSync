@@ -58,9 +58,3 @@ export function saveError(err) {
   if (err?.code === 'permission-denied') return 'Du har ikke tilgang til å endre denne menyen. Logg ut og inn igjen med koden.';
   return err?.message || 'Ukjent feil';
 }
-
-export const escapeHtml = (value) =>
-  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-/** Tekst som trygt kan stå som argument i en onclick="...". Tar med anførselstegnene selv. */
-export const jsArg = (value) => escapeHtml(JSON.stringify(String(value ?? '')));
