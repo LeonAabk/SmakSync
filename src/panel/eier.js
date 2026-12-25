@@ -74,6 +74,8 @@ function open() {
   route();
 }
 
+$('se-menyen').href = pageUrl('meny', restaurantId);
+
 async function start() {
   // Navnet på stedet er offentlig og kan vises før innlogging
   getDoc(place()).then(
