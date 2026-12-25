@@ -1,0 +1,127 @@
+/* Samme farger og skrifter som aabakstudio.com og nettbutikken */
+:root {
+  color-scheme: light;
+  --papir: #f7f7f5;
+  --blekk: #141619;
+  --blekk-lys: #272b30;
+  --tekst: #4b5158;
+  --dus: #666b73;
+  --strek: #e3e3de;
+  --strek-sterk: #cfcfc8;
+  --overskrift: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1rem/1.6 Inter, system-ui, sans-serif; color: var(--blekk); background: var(--papir); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 4px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--blekk); outline-offset: 2px; }
+
+.bredde { max-width: 72rem; margin: 0 auto; padding-inline: 1.5rem; }
+.luft { padding-block: 5rem; }
+.hvit { background: #fff; border-block: 1px solid var(--strek); }
+.to { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3.5rem; align-items: start; }
+.brod { margin-top: 0.875rem; color: var(--tekst); max-width: 30em; }
+
+h1, h2 { font-family: var(--overskrift); font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4vw, 2.875rem); line-height: 1.1; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.5625rem, 3vw, 1.875rem); line-height: 1.2; letter-spacing: -0.02em; }
+
+.knapp { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.75rem 1.25rem; border: 1px solid var(--strek-sterk); border-radius: 0.625rem; background: #fff; font-weight: 600; text-decoration: none; transition: background-color 0.16s, border-color 0.16s; }
+.knapp:hover { border-color: var(--blekk); }
+.knapp.sterk { border-color: var(--blekk); background: var(--blekk); color: #fff; }
+.knapp.sterk:hover { background: var(--blekk-lys); }
+.knapp:disabled { opacity: 0.7; cursor: default; }
+.knapp.liten { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.875rem; color: var(--blekk); }
+
+.topplinje { border-bottom: 1px solid var(--strek); }
+.topplinje .bredde { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.merke { display: inline-flex; align-items: center; min-height: 2.75rem; font: 700 1.125rem var(--overskrift); letter-spacing: -0.02em; text-decoration: none; }
+.topplinje nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.875rem; color: var(--tekst); }
+.topplinje nav a:not(.knapp) { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.topplinje nav a:not(.knapp):hover { color: var(--blekk); }
+
+.apning { padding-block: 3rem 5.5rem; }
+.apning > div:first-child { padding-top: 1rem; }
+.senere { margin-bottom: 0.75rem; font-weight: 600; color: var(--tekst); }
+.apning .brod { font-size: 1.0625rem; }
+.apning h1 + .brod { margin-top: 1.125rem; }
+.knapper { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+.scene { padding: 1.75rem; border-radius: 0.75rem; background: #e6ebe4; }
+.steder { display: flex; gap: 0.25rem; margin-bottom: 1rem; }
+.steder button { flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.125rem; border: 0; border-radius: 0.5rem; background: transparent; font-weight: 600; }
+.steder button:hover { background: #d8dfd6; }
+.steder button[aria-pressed='true'] { background: var(--blekk); color: #fff; }
+.eksempel { margin: 0.875rem 0.125rem 0; font-size: 0.875rem; color: var(--tekst); }
+
+.meny { --m-tekst: #2b211a; --m-svak: #6a5a4d; --m-strek: #e9e0d3; padding: 1.375rem 1.375rem 0.75rem; border-radius: 0.625rem; background: #fffdf8; color: var(--m-tekst); }
+.meny.restaurant { --m-tekst: #f3f1ea; --m-svak: #b9c2ba; --m-strek: #3a4a42; background: #1d2a24; }
+.meny.bar { --m-tekst: #f6f0fa; --m-svak: #c4b6d0; --m-strek: #43364f; background: #231a2e; }
+.meny :focus-visible { outline-color: var(--m-tekst); }
+.menytopp { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 0.875rem; }
+.menytopp h2 { font-size: 1.5625rem; letter-spacing: -0.01em; }
+.meny.restaurant h2 { font-family: Georgia, serif; }
+#sprak { flex: none; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--m-strek); border-radius: 0.5rem; background: transparent; font-size: 0.875rem; font-weight: 600; }
+#sprak:hover { border-color: var(--m-tekst); }
+.meny li { display: flex; justify-content: space-between; gap: 1.25rem; padding: 0.875rem 0; border-top: 1px solid var(--m-strek); }
+.meny .svak { margin-top: 0.125rem; font-size: 0.875rem; line-height: 1.5; color: var(--m-svak); }
+.rett, .pris { font-weight: 600; }
+.pris { flex: none; font-variant-numeric: tabular-nums; }
+.borte .rett { text-decoration: line-through; }
+
+.steg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 2rem; }
+.steg li { display: flex; gap: 1rem; }
+.steg span { flex: none; width: 0.8125rem; font: 700 1.25rem/1.75rem var(--overskrift); color: var(--dus); }
+.steg h3 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+.steg p { margin-top: 0.375rem; color: var(--tekst); }
+
+#status { margin-top: 0.875rem; font-weight: 600; }
+.brytere { padding: 0.5rem 1.25rem; border: 1px solid var(--strek); border-radius: 0.75rem; background: #fff; }
+.brytere li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; }
+.brytere li + li { border-top: 1px solid var(--strek); }
+.brytere .svak { font-size: 0.875rem; color: var(--tekst); }
+.brytere button { flex: none; display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; font-size: 0.875rem; }
+.spor { width: 2.75rem; height: 1.625rem; padding: 0.1875rem; border-radius: 1rem; background: #767b82; transition: background-color 0.16s; }
+.spor::before { content: ''; display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; transition: transform 0.16s; }
+[aria-checked='true'] .spor { background: #047857; }
+[aria-checked='true'] .spor::before { transform: translateX(1.125rem); }
+
+form { display: grid; gap: 1rem; }
+label { display: block; margin-bottom: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+label span { font-weight: 400; color: var(--dus); }
+input, textarea { display: block; width: 100%; min-height: 2.875rem; padding: 0.625rem 0.875rem; border: 1px solid #8b9097; border-radius: 0.5rem; background: #fff; }
+textarea { resize: vertical; }
+.felle { position: absolute; left: -9999px; }
+.feil { padding: 0.875rem 1rem; border: 1px solid #b42318; border-radius: 0.5rem; color: #912018; }
+.personvern { font-size: 0.875rem; color: var(--tekst); }
+#takk:focus { outline: none; }
+
+.bunn { padding-block: 3rem; font-size: 0.875rem; color: var(--tekst); }
+.bunn a { color: var(--blekk); }
+.bunn .tips { margin-bottom: 1.75rem; font-size: 1rem; color: var(--blekk); }
+.bunn .tips a, .bunn strong { font-weight: 600; color: var(--blekk); }
+.bunn .rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2.5rem; }
+
+@media (max-width: 820px) {
+  .bredde { padding-inline: 1rem; }
+  .luft { padding-block: 3.5rem; }
+  .to, .steg { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .apning { padding-block: 1.75rem 3.5rem; }
+  .topplinje nav a:not(.knapp) { display: none; }
+  .scene { padding: 1rem; }
+  .knapper { gap: 0.5rem; }
+  .knapper .knapp { padding-inline: 1rem; }
+}
+@media (max-width: 360px) {
+  .steder button { font-size: 0.875rem; }
+  .ord { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
