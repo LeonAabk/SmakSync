@@ -105,6 +105,8 @@ textarea { resize: vertical; }
 .bunn a { color: var(--blekk); }
 .bunn .tips { margin-bottom: 1.75rem; font-size: 1rem; color: var(--blekk); }
 .bunn .tips a, .bunn strong { font-weight: 600; color: var(--blekk); }
+.bunn .admin { display: inline-block; padding: 0.75rem 1.5rem 0.75rem 0; color: var(--tekst); text-decoration: none; }
+.bunn .admin:hover { color: var(--blekk); text-decoration: underline; }
 .bunn .rad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2.5rem; }
 
 @media (max-width: 820px) {
